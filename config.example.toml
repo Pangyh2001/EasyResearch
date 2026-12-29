@@ -1,0 +1,6 @@
+# Enter your provider's full HTTPS chat completions endpoint, not a base URL.
+api_url = ""
+api_key = ""
+model = ""
+# Only enable for providers supporting enable_thinking=false.
+disable_thinking = false

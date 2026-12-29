@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyResearch · 交互式研究指南</title>
+<style>
+:root{--ink:#142e34;--green:#006b60;--rule:#d7e2dd;--muted:#536c70;--paper:#f7f9f5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main,header,footer{width:min(1120px,90%);margin:auto}
+header,nav,.brand,.actions,.legend,footer,.tabs,.toolbar{display:flex;align-items:center;gap:22px}header,footer,.toolbar{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--rule)}
+a{color:inherit;text-decoration:none}button,a{transition:background .18s,color .18s}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:hover,a:hover{color:var(--green)}:focus-visible{outline:3px solid #dc853e;outline-offset:3px}.brand{gap:10px;font:bold 22px system-ui;letter-spacing:-.8px}.brand span{color:var(--green)}nav,footer,.actions,.toolbar{font-size:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:50px 0 54px;gap:20px}.visual{width:100%;display:block}
+.eyebrow{font:600 12px/1.5 ui-monospace,monospace;color:var(--green);letter-spacing:1.6px}.eyebrow:before{content:"";display:inline-block;width:7px;height:7px;background:#e18a42;border-radius:50%;margin-right:10px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4.6vw,64px);letter-spacing:-.055em;line-height:1.22;margin:20px 0}em{color:var(--green);font-style:normal}p{color:var(--muted)}.hero p{max-width:490px;font-size:17px}.actions{margin-top:28px;flex-wrap:wrap}.primary{display:inline-block;border-radius:9px;padding:10px 20px;font-weight:600;color:white;background:var(--green)}.primary:hover{color:white;background:#13483f}
+section{scroll-margin-top:28px}h2{font-size:clamp(25px,3vw,35px);line-height:1.35;letter-spacing:-1px;margin:10px 0 16px}.demo{border-top:1px solid var(--rule);padding:48px 0 64px}
+.legend{justify-content:space-between;flex-wrap:wrap;gap:10px}.tag{background:#e6eee8;color:#36615a;font-size:13px;border-radius:50px;padding:4px 13px}
+.work{margin-top:24px;border-radius:20px;overflow:hidden;background:white;border:1px solid var(--rule);box-shadow:0 14px 36px #133e3510}
+.tabs{background:#edf2ee;gap:0}.tabs button{flex:1;text-align:left;padding:18px 3%;color:#627572;font-weight:600;border-top:3px solid transparent}.tabs button[aria-pressed=true]{border-color:#087365;background:white;color:var(--green)}.tabs b{font:14px monospace;margin-right:14px}
+.paper{display:grid;grid-template-columns:1.8fr 1fr;gap:5%;padding:36px 4%}.paper h3{font-size:24px;line-height:1.45;margin:10px 0 15px}.paper p{margin-bottom:14px}.paper small,.toolbar small{font-size:13px;color:var(--green);font-weight:600}
+aside{background:#f5f8f6;padding:22px;border-radius:12px}aside ol{padding:0;list-style:none;margin:12px 0 20px}aside li{font-size:14px;padding:8px 0 8px 21px;position:relative}aside li:before{content:"";position:absolute;left:0;top:17px;width:7px;height:7px;border:2px solid #14766b;border-radius:50%}
+aside p{font-size:14px;border-top:1px solid var(--rule);padding-top:16px}.toolbar{margin:0 4%;padding:18px 0;border-top:1px solid var(--rule);flex-wrap:wrap}.toolbar button{font-size:14px}.ask{text-align:left;padding:10px 14px;border-radius:10px;border:1px solid #bdd9cf;color:var(--green);font-size:14px}#revision{padding:14px 18px;border-left:3px solid #087365;background:#eff8f4;margin-top:16px}
+.arch{border-radius:20px;color:#fff;background:#113a3b;padding:42px 4%}.arch .eyebrow{color:#abdfc8}.arch p{color:#c0d5d3;font-size:15px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:24px}.grid h3{font-size:19px;margin:10px 0}.grid article{border-top:1px solid #ffffff36;padding-top:16px}.grid code{font-size:13px;color:#a8dacf}
+.notes{padding:56px 0}.notes details{border-top:1px solid var(--rule);padding:16px 0}.notes summary{cursor:pointer;font-weight:600}.notes p{margin-top:9px;max-width:850px}footer{border-top:1px solid var(--rule);padding:24px 0;color:var(--muted)}
+@media(max-width:760px){.hero,.paper,.grid{grid-template-columns:1fr}.hero{padding:36px 0 24px;gap:10px}.visual{max-width:370px;margin:auto}nav a:not(:last-child){display:none}.brand{font-size:19px}.tabs button{padding:10px 0;font-size:14px;text-align:center}.tabs b{display:block;margin:0 0 4px}.paper{padding:22px 6%;gap:22px}.toolbar{gap:10px}.paper h3{font-size:21px}.grid{gap:16px}.arch{padding:28px 6%}.demo,.notes{padding:30px 0}.hero p{font-size:16px}.actions{gap:16px}footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.hero{padding:10px 0}.actions,nav,.toolbar,.tabs,.ask{display:none}.arch{background:white;color:var(--ink)}.arch p,.arch code{color:var(--muted)}}
+</style></head>
+<body>
+<header><a href="#top" class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect fill="#006b60" width="34" height="34" rx="10"/><path d="M8 11l9-4 9 4-9 4zM8 17l9 4 9-4M8 23l9 4 9-4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div>Easy<span>Research</span></div></a>
+<nav><a href="#demo">案例演示</a><a href="#agents">运行原理</a><a href="#notes">使用说明</a><a href="https://github.com/Pangyh2001/EasyResearch">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero"><div><div class="eyebrow">RESEARCH WORKFLOW　/　科研智能体</div>
+<h1>从一个研究问题，<br>到<em>一份实验计划。</em></h1>
+<p>输入方向，或带上你已经写好的论文。EasyResearch 帮你比较相关工作、找出值得追问的矛盾，再和你一起推敲方案，设计能检验它的实验。</p>
+<div class="actions"><a class="primary" href="#demo">体验四步研究流程　↓</a><a href="#agents">了解工具如何协作 ↗</a></div></div>
+<svg class="visual" viewBox="0 0 500 380" role="img" aria-label="多篇文献经过筛选和比较，汇成一个待验证的研究假设">
+<defs><pattern id="dots" patternUnits="userSpaceOnUse" width="18" height="18"><circle cx="2" cy="2" r="1" fill="#b6c9c0"/></pattern><filter id="shadow" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="1" dy="10" stdDeviation="11" flood-color="#143936" flood-opacity=".10"/></filter>
+<g id="sheet"><rect width="120" height="150" rx="10" fill="white" stroke="#c6d7d0"/><rect x="16" y="17" width="18" height="5" rx="2" fill="#007368"/><path d="M16 36h85M16 45h73M16 61h86M16 70h56M16 80h74M16 125h78M16 134h42" stroke="#c3d3ce" stroke-width="3"/><path d="M16 105l24-10 22 11 35-16" fill="none" stroke="#53a698" stroke-width="3"/></g></defs>
+<rect x="10" y="10" width="480" height="360" fill="url(#dots)" rx="80"/><circle cx="248" cy="191" r="156" fill="#e4efe9"/><circle cx="248" cy="191" r="172" fill="none" stroke="#9cb9af" stroke-dasharray="3 7"/>
+<g filter="url(#shadow)"><use href="#sheet" transform="translate(41 119) rotate(-14)"/><use href="#sheet" transform="translate(99 65) rotate(-6)"/><use href="#sheet" transform="translate(130 124) rotate(8)"/></g>
+<path d="M193 183H262Q280 183 280 199V223H347" stroke="#007368" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<g transform="translate(183 173) rotate(-10)" stroke="#0a514d"><circle r="53" fill="#e1f7f4" fill-opacity=".82" stroke-width="8"/><path d="M38 38l38 38" stroke-width="14" stroke-linecap="round"/><path d="M-29 9l17-21L5 4l21-22" fill="none" stroke-width="3"/><circle cx="5" cy="4" r="6" fill="#ef9545" stroke="none"/></g>
+<g transform="translate(298 112)" filter="url(#shadow)"><rect width="163" height="193" rx="14" fill="#103e3e"/><text x="18" y="29" font-family="monospace" font-size="11" letter-spacing="1" fill="#b9e5d8">HYPOTHESIS</text><path d="M19 49H143M19 60H95" stroke="#5d8e87" stroke-width="4"/>
+<path d="M18 150H145M18 116H145M18 82H145" stroke="#396462"/><path d="M19 134Q50 128 65 113T111 111L140 92" fill="none" stroke="#83dcc1" stroke-width="3"/><path d="M19 128L52 121 86 125 140 116" stroke="#f4ae63" stroke-dasharray="4 4" fill="none" stroke-width="2"/><circle cx="140" cy="92" r="4" fill="#aef2d9"/><path d="M19 171h19" stroke="#83dcc1" stroke-width="3"/><path d="M50 171h19" stroke="#f4ae63" stroke-width="3"/></g>
+<g transform="translate(414 95)"><circle r="26" fill="#f5aa65"/><path d="M0-12Q1 0 12 0Q1 1 0 12Q-1 1-12 0Q-1 0 0-12" fill="#163a38"/></g></svg></section>
+<section class="demo" id="demo"><div class="eyebrow">01　/　跟着一个例子走一遍</div><div class="legend"><h2>多模型协作，怎样才能少花钱？</h2><span class="tag">离线示例 · 不调用模型</span></div>
+<p>假设你已经有一个能让多个模型分别作答的系统，希望降低成本，同时保持答案质量。点击步骤，看看问题如何逐渐变得可检验。</p>
+<div class="work"><div class="tabs" role="group" aria-label="研究步骤"></div><div class="paper"><div aria-live="polite"><small id="label"></small><h3 id="title"></h3><p id="text"></p><p id="example"></p><button id="ask" class="ask" aria-expanded="false" aria-controls="revision"></button><div id="revision" hidden></div></div><aside><small>工具与判断依据</small><ol id="tools"></ol><p id="limit"></p></aside></div><div class="toolbar"><small id="position"></small><button class="primary" id="next"></button></div></div>
+</section>
+<section class="arch" id="agents"><div class="eyebrow">02　/　运行原理</div><h2>哪些工作交给工具，哪些由你决定？</h2><p>LangGraph 按阶段调度检索、阅读、构思和复核。你选择研究动机和创新方案后，系统才进入相应的下一步。</p>
+<div class="grid"><article><code>01　INPUT</code><h3>阅读你的材料</h3><p>上传 PDF、DOCX 或文本，标明哪些是自己的工作。长文自动分段，保存笔记和可核对的原句。没有材料时，从公开主题开始探索。</p></article>
+<article><code>02　EVIDENCE</code><h3>寻找支持和反例</h3><p>按检索词查询 OpenAlex 和 Crossref，去重并筛查相关性。形成动机后补查反例，提出想法后再找相似工作。引用编号可以回到具体来源。</p></article>
+<article><code>03　REVIEW</code><h3>讨论、采纳、回看</h3><p>每个方向有自己的对话。你可以先看修订稿再决定是否采纳。在之前的步骤采纳修订会另开研究，原计划和对话仍可查看。</p></article></div></section>
+<section class="notes" id="notes"><div class="eyebrow">03　/　使用说明</div><h2>开始前，先了解这些边界</h2>
+<details open><summary>这份演示中的案例是真实实验吗？</summary><p>这里的对话、数字与曲线用于说明研究思路。正式任务会调用模型和检索工具，覆盖范围取决于来源和摘要可用性。计划需要研究者实际执行，结果和新颖性也需要人工核验。</p></details>
+<details><summary>材料会发送到哪里？</summary><p>运行中的应用会在服务器保存已确认的文本和研究记录。调用模型时，相关材料、任务和对话会发送给部署者配置的模型服务。联网检索会提交主题关键词。请先确认未发表材料获准使用。这个离线演示不上传数据。</p></details>
+<details><summary>我已经有实验数据或论文初稿，能直接用吗？</summary><p>可以选择数据分析或论文审稿。数据分析在服务器计算 CSV 的描述统计，再让模型解读；审稿会对照提供的文本核对引文。两种模式均不自动联网检索。</p></details>
+<details><summary>怎么运行完整应用？</summary><p>在 Linux 环境中按仓库 README 配置模型、初始化会话密钥，分别启动网页服务与后台任务。组内成员用邀请码注册。此页面仅用于演示。</p></details></section>
+</main><footer><b>EasyResearch</b><a href="#top">返回顶部 ↑</a></footer>
+<script>
+const steps=[
+['文献调研','先弄清大家在比较什么','选模型和合答案，省的是同一笔钱吗？','有的方法在生成前选一个模型，有的方法等多个模型生成后再合并答案。如果每个模型都已经回答，最后只选一份结果，前面的生成开销依然存在。','阅读时，给每篇论文记下三个信息。何时选择、实际调用了几个模型、最后怎样评价答案。','追问　只看准确率够吗？','还要对齐成本口径。可以先比较同等准确率下的生成词元数，再看请求延迟和实际计费，三者应分别记录。',['扩展关键词 · 路由、集成、融合','按标题和 DOI 去重','区分摘要与正文节选'],'检索失败或筛选后没有命中，不能说明这个方向没人做过。'],
+['发现动机','找到已有结论覆盖不到的地方','平均成本低，为什么还是会超预算？','假设有 100 个请求。系统甲每次调用两个模型，系统乙一半调用一个、一半调用三个。两者平均每次都调用两个，但乙有一半请求超过了两个模型的预算。','如果论文只报告平均调用次数，我们就看不到单次请求的成本波动。值得研究的问题是，控制平均值能在多大程度上约束高开销请求？','修订　把问题再缩小一些','只看任务类型发生变化的场景。当短问答逐渐变成长推理题时，同一个门控阈值还能维持原来的超预算比例吗？',['核对已有工作的对照和边界','补查是否已有逐请求预算研究','用反例检验问题是否成立'],'这个例子说明平均值的局限。真实系统是否存在同样问题，要查日志。'],
+['创新构思','提出能被质疑的候选方案','能否用近期请求调整参与门槛？','先尝试一个简单的假设。若最近一段时间内频繁超预算，就提高下一批请求的参与门槛。这样只依赖过去的统计量，不需要知道未来请求的答案。','另一种办法是直接限制每次最多调用两个模型。它更容易控制成本，却可能在难题上错过关键模型。','追问　怎样判断方案真的有新意？','先比较已有的固定阈值、动态校准和硬性上限方法。列清它们在决策时能看到的信息，以及是否需要中心节点。若已有方法在同样条件下能实现同样目标，就需要重写贡献。',['读取已选动机','补查相似机制与替代方案','检查推理时可获得的信息'],'门槛调得过高可能导致没有模型响应。兜底调用也要计入预算。'],
+['实验规划','把推测变成可检验的比较','先回放请求，再决定是否训练','把请求按时间划分，前段确定阈值，后段只用于评测。让固定门槛、动态调整和直接限制调用数三种方案处理同一批请求，记录实际调用次数和回答质量。','提前约定质量允许下降的范围。如果超预算率降低但质量损失超出范围，就不能认为方案达标。结果不确定时应增加证据。','修订　没有 GPU 怎么开始？','若已有每个模型的历史答案和门控分数，可先离线回放选择过程。只含已选模型的日志不足以比较未选模型。真实延迟仍需部署测量。',['独立检查反例与信息泄漏','确定基线、数据划分和停止条件','导出可复核的 Markdown 计划'],'实验规划完成后，由研究者运行实验。智能体不会自动占用 GPU 训练模型。']
+]
+const el=id=>document.getElementById(id)
+let active=0
+const tabs=document.querySelector('.tabs')
+steps.forEach((row,i)=>{const b=document.createElement('button');b.innerHTML='<b>0'+(i+1)+'</b>'+row[0];b.onclick=()=>show(i);tabs.append(b)})
+function show(i){
+active=i;const row=steps[i];[...tabs.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+;['label','title','text','example','ask','revision'].forEach((id,n)=>el(id).textContent=row[n+1])
+el('tools').replaceChildren(...row[7].map(t=>{const li=document.createElement('li');li.textContent=t;return li}))
+el('limit').textContent=row[8];el('revision').hidden=true;el('ask').setAttribute('aria-expanded','false')
+el('position').textContent='示例步骤　0'+(i+1)+' / 04'
+el('next').textContent=i===3?'重新体验 ↺':'下一步 · '+steps[i+1][0]+' →'
+}
+el('ask').onclick=()=>{el('revision').hidden=!el('revision').hidden;el('ask').setAttribute('aria-expanded',String(!el('revision').hidden))}
+el('next').onclick=()=>{show((active+1)%4);tabs.scrollIntoView({block:'nearest'})}
+show(0)
+</script></body></html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=EasyResearch worker
+After=network.target
+
+[Service]
+WorkingDirectory=%h/EasyResearch
+ExecStart=%h/EasyResearch/.venv/bin/python scholar_worker.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

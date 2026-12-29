@@ -1,0 +1,36 @@
+# Credentials and per-deployment configuration
+config*.toml
+!config.example.toml
+.env*
+.key
+.session*
+*.key
+*.pem
+*.crt
+*.host
+*.log
+*.ps1
+*.cmd
+# Research and runtime data
+*.sqlite*
+*.db*
+*.cache
+*.json
+*.jsonl
+*.tmp
+*.bib
+*.pdf
+*.docx
+*.csv
+uploads/
+backups/
+data/
+# Local tooling
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store

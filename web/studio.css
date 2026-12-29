@@ -1,0 +1,819 @@
+.studio {
+  max-width: 870px;
+  margin: 22px auto 70px;
+  overflow-wrap: anywhere;
+}
+.studio h1 {
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+  margin: 24px 0 12px;
+}
+.studio p {
+  white-space: pre-wrap;
+  line-height: 1.9;
+  color: #42576a;
+}
+.start {
+  text-align: center;
+  padding-top: 6vh;
+}
+.start h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 14px 0 4px;
+}
+.mark {
+  color: #008678;
+  font-size: 38px;
+  line-height: 1;
+}
+.composer {
+  margin: 32px auto 12px;
+  background: white;
+  border: 1px solid #bfdad6;
+  box-shadow: 0 12px 35px #194e5e0b;
+  border-radius: 22px;
+  padding: 20px;
+  text-align: left;
+}
+.composer textarea {
+  width: 100%;
+  background: transparent;
+  resize: vertical;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+  font-size: 17px;
+  padding: 4px;
+}
+.composer textarea:focus {
+  outline: none;
+}
+.composer:focus-within {
+  border-color: #07897f;
+}
+.composer .solid {
+  padding: 10px 20px;
+  border-radius: 12px;
+}
+.examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 22px 0 40px;
+}
+.examples button {
+  border-radius: 22px;
+  color: #52667a;
+  font-size: 13px;
+  background: transparent;
+}
+.phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  color: #647d92;
+  margin: 22px 0 26px;
+  font-size: 14px;
+}
+.phases span {
+  border-top: 2px solid #d8e3eb;
+  padding: 12px 0;
+}
+.phases .lit {
+  color: #00776b;
+  border-color: #00776b;
+  font-weight: bold;
+}
+.progress {
+  background: #e4f3ef;
+  border-radius: 12px;
+  color: #006d61;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+.study article {
+  border-radius: 16px;
+  padding: 22px;
+  margin: 14px 0;
+}
+.study h2,
+#studies h2 {
+  margin-top: 30px;
+}
+.record {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 16px;
+  margin: 8px 0;
+  gap: 15px;
+}
+.record small {
+  margin-left: auto;
+  flex-shrink: 0;
+  max-width: 45%;
+}
+#studies {
+  text-align: left;
+}
+.trace {
+  display: block;
+  margin-top: 14px;
+}
+#tabs button:first-child {
+  margin: 8px 0 18px;
+  background: #096e65;
+  color: white;
+  border-radius: 10px;
+  justify-content: center;
+}
+#tabs button:first-child:before {
+  content: "＋";
+}
+#tabs hr {
+  margin: 18px 4px;
+  border: none;
+  border-top: 1px solid #e3eaf0;
+}
+@media (max-width: 650px) {
+  .start {
+    padding-top: 2vh;
+  }
+  .composer {
+    padding: 14px;
+  }
+  .phases span {
+    font-size: 12px;
+  }
+  .examples {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .studio {
+    margin-top: 8px;
+  }
+  .studio article {
+    padding: 14px;
+  }
+  .phases {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.study button.ref {
+  display: inline;
+  min-height: 0;
+  padding: 0 3px;
+  font-size: 0.88em;
+  font-weight: 600;
+  color: #006f65;
+  background: #e1f4ef;
+  border: 0;
+  line-height: 1.6;
+}
+#materialBox {
+  background: #f3f8f8;
+  border: 1px solid #d8e8e5;
+  border-radius: 14px;
+  margin: 0 0 16px;
+  padding: 16px;
+  font-size: 13px;
+  color: #355568;
+}
+#materialBox textarea {
+  display: block;
+  box-sizing: border-box;
+  background: white;
+  padding: 10px;
+  margin-top: 8px;
+  font: 14px/1.6 inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#materialBox input {
+  vertical-align: middle;
+}
+#uploads[hidden] {
+  display: none;
+}
+.study details {
+  margin: 10px 0;
+}
+.composer select {
+  max-width: 100%;
+}
+.composer .line {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 530px) {
+  .composer .solid {
+    width: 100%;
+  }
+  .composer select,
+  .composer button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+.skillbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid #e5edee;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.skillbar button {
+  font-size: 14px;
+  border: 0;
+  color: #54697c;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 13px;
+}
+.skillbar [aria-pressed="true"] {
+  background: #e1f4ef;
+  color: #006e62;
+  font-weight: 650;
+}
+.studio [hidden] {
+  display: none !important;
+}
+#plot {
+  display: block;
+  width: 100%;
+  margin: 14px auto;
+}
+.study blockquote {
+  margin: 14px 0;
+  background: #f1f7f7;
+  border-left: 3px solid #088579;
+  padding: 16px;
+  white-space: pre-wrap;
+}
+.study select {
+  max-width: 100%;
+}
+.study td {
+  white-space: nowrap;
+}
+@media (max-width: 550px) {
+  .skillbar button {
+    flex: 1 0 42%;
+  }
+}
+
+#dropHint {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 0 4px 14px;
+  color: #557381;
+  font-size: 13px;
+}
+#dropLayer:not([hidden]) {
+  position: fixed;
+  inset: 14px;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(234, 249, 246, 0.95);
+  border: 2px dashed #078476;
+  border-radius: 22px;
+  color: #006b60;
+  font-size: clamp(18px, 3vw, 30px);
+  font-weight: 600;
+}
+
+.directions {
+  margin: 26px 0;
+}
+.directionTabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 10px;
+}
+.directionTabs button {
+  display: block;
+  text-align: left;
+  white-space: normal;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid #dbe4ea;
+  color: #344d60;
+  line-height: 1.6;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.directionTabs button span {
+  display: block;
+  font: 600 12px/1.5 system-ui;
+  letter-spacing: 0.08em;
+  color: #60818a;
+  margin-bottom: 5px;
+}
+.directionTabs button[aria-pressed="true"] {
+  background: #123c43;
+  color: white;
+  border-color: #123c43;
+}
+.directionTabs button[aria-pressed="true"] span {
+  color: #94e1d0;
+}
+.study .readingPage {
+  border-radius: 18px;
+  border: 1px solid #dfe7ec;
+  margin: 16px 0;
+  background: white;
+  padding: clamp(24px, 4vw, 52px);
+  box-shadow: 0 8px 24px #15354506;
+}
+.readingLabel {
+  color: #00796e;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.readingPage h3 {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.45;
+  margin: 9px 0 14px;
+  letter-spacing: -0.025em;
+  color: #122f45;
+}
+.study .readingPage p {
+  font-size: 16px;
+  line-height: 1.95;
+  margin: 6px 0 0;
+  color: #364e61;
+  white-space: pre-line;
+}
+.study .readingPage .lede {
+  font-size: 18px;
+  color: #1e3b50;
+  line-height: 1.85;
+}
+.scenario {
+  margin: 25px 0 0;
+  background: #eff8f6;
+  padding: 18px 22px;
+  border-radius: 12px;
+  border-left: 4px solid #289987;
+}
+.scenario b,
+.ownSource {
+  color: #087569;
+}
+.readingPage h4 {
+  font-size: 18px;
+  line-height: 1.5;
+  color: #15354a;
+  margin: 28px 0 8px;
+}
+.pilot {
+  border-top: 1px solid #e5ecf0;
+  margin-top: 26px;
+}
+.pilot ol {
+  padding: 0;
+  margin: 14px 0 0;
+  counter-reset: step;
+}
+.pilot li {
+  position: relative;
+  list-style: none;
+  padding-left: 42px;
+  margin: 18px 0;
+}
+.pilot li:before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: #e3f4ef;
+  color: #006b62;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pilot li b {
+  font-size: 15px;
+  line-height: 28px;
+}
+.briefNext,
+.briefUpsell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid #e5ecf0;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.briefNext {
+  justify-content: flex-end;
+}
+@media (max-width: 650px) {
+  .directionTabs {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .directionTabs button span {
+    display: inline-block;
+    margin: 0 10px 0 0;
+  }
+  .directionTabs button {
+    padding: 10px 12px;
+  }
+  .study .readingPage {
+    padding: 20px;
+  }
+  .study .readingPage p {
+    font-size: 15px;
+  }
+  .scenario {
+    padding: 14px;
+  }
+  .pilot li {
+    padding-left: 35px;
+  }
+}
+
+#routeBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+#routeBox select,
+.paperRow select {
+  font-size: 14px;
+  padding: 7px 10px;
+}
+#routeHint,
+.modeLabel {
+  color: #076d62;
+}
+.modeLabel {
+  font-weight: 600;
+  margin: 14px 0;
+}
+.paperRow b {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 100px;
+}
+.paperRow textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  padding: 10px;
+  background: white;
+  resize: vertical;
+}
+.paperRow + .paperRow {
+  border-top: 1px solid #d4e6e5;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.introIndex {
+  color: #158176;
+  font-size: 14px;
+  margin-right: 12px;
+}
+.study .auditBox {
+  border-top: 1px solid #e3ebee;
+  padding: 18px 0 0;
+  margin: 24px 0 0;
+}
+.auditBox summary {
+  color: #166860;
+  cursor: pointer;
+}
+.auditBox h4 {
+  font-size: 15px;
+  margin-top: 16px;
+}
+.study .stepRail {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 5px;
+  margin: 22px 0 16px;
+  background: #eaf0f4;
+  border-radius: 14px;
+}
+.study .stepRail button {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 2px;
+  color: #425975;
+  font-weight: 600;
+}
+.study .stepRail button[aria-current] {
+  background: white;
+  color: #006f64;
+  box-shadow: 0 2px 6px #18345012;
+}
+.study .stepRail button:hover:not(:disabled) {
+  color: #00766b;
+  background: #ffffffba;
+}
+.stepRail i {
+  font: 600 12px/23px system-ui;
+  display: inline-block;
+  width: 23px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: #d7e9e6;
+  color: #126961;
+}
+.stepRail [aria-current] i {
+  background: #087d70;
+  color: white;
+}
+.stepRail button:disabled {
+  opacity: 0.55;
+}
+.stepRail button:disabled i {
+  background: #dbe2eb;
+  color: #5d7286;
+}
+.activity,
+#sources,
+.dialogue {
+  background: white;
+  border: 1px solid #dfe7ec;
+  border-radius: 16px;
+  margin: 14px 0;
+  overflow: hidden;
+}
+.activityHead,
+.threadHead,
+.threadFoot,
+.actBtns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.activityHead {
+  padding: 17px 21px;
+}
+.activityHead > i {
+  flex: none;
+  height: 10px;
+  width: 10px;
+  background: #008679;
+  border-radius: 100%;
+  box-shadow: 0 0 0 5px #e0f5ef;
+  margin: 0 5px;
+}
+.stalled .activityHead > i {
+  background: #cc8528;
+  box-shadow: 0 0 0 5px #fff4dd;
+}
+.working .activityHead > i {
+  background: none;
+  border: 2px solid #9ccfc9;
+  border-top-color: #00796b;
+  width: 16px;
+  height: 16px;
+  animation: turnTool 1s linear infinite;
+}
+@keyframes turnTool {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .working .activityHead > i {
+    animation: none;
+  }
+}
+.activityHead strong {
+  display: block;
+  font-size: 16px;
+  color: #21384a;
+}
+.actBtns,
+.threadHead small {
+  margin-left: auto;
+}
+.actBtns {
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.traceBox {
+  border-top: 1px solid #edf1f4;
+  margin: 0;
+  background: #fcfdfe;
+}
+.traceBox > summary,
+#sources > summary {
+  padding: 13px 22px;
+  font-weight: 600;
+  color: #344d61;
+}
+.traceBox > summary small {
+  margin-left: 16px;
+  font-weight: 400;
+}
+.toolDetails,
+#sources[open] > article {
+  margin: 0 20px 15px;
+}
+.toolDetails details {
+  border-top: 1px solid #edf1f4;
+  padding: 10px 0;
+  margin: 0;
+}
+.toolDetails p,
+.toolDetails summary,
+.toolDetails small {
+  font-size: 14px;
+}
+.eventList {
+  list-style: none;
+  margin: 0 25px 16px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid #cddedc;
+  max-height: 240px;
+  overflow: auto;
+}
+.eventList li {
+  padding: 7px 0;
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+}
+.eventList time {
+  color: #657c90;
+  font-variant-numeric: tabular-nums;
+}
+.eventList small {
+  color: #007468;
+  flex-shrink: 0;
+}
+.dialogue {
+  padding: 20px;
+  margin: 22px 0;
+}
+.readingPage .dialogue {
+  border: 0;
+  border-top: 1px solid #e6ecef;
+  border-radius: 0;
+  padding: 20px 0 0;
+  margin-top: 28px;
+}
+.threadHead {
+  margin-bottom: 14px;
+}
+.myMsg {
+  margin: 18px 0 18px auto;
+  max-width: 86%;
+  width: fit-content;
+  background: #e7f4f1;
+  color: #12524e;
+  padding: 10px 16px;
+  border-radius: 14px 14px 3px 14px;
+  white-space: pre-wrap;
+}
+.replyMsg {
+  margin: 12px 0 20px;
+}
+.replyMsg b {
+  color: #007769;
+  font-size: 14px;
+}
+.study .replyMsg p {
+  white-space: pre-wrap;
+  margin: 5px 0 12px;
+  font-size: 15px;
+}
+.proposal {
+  border-left: 3px solid #4bafa2;
+  background: #f6faf9;
+  padding: 14px;
+}
+.proposal summary {
+  margin-bottom: 6px;
+}
+.chatField {
+  border: 1px solid #cddde5;
+  background: #fbfcfd;
+  border-radius: 13px;
+  padding: 12px;
+}
+.chatField:focus-within {
+  border-color: #158b7d;
+  box-shadow: 0 0 0 3px #0085760b;
+}
+.study .chatField textarea {
+  font: inherit;
+  display: block;
+  width: 100%;
+  outline: none;
+  border: 0;
+  resize: vertical;
+  min-height: 72px;
+  padding: 2px 4px;
+  background: transparent;
+  box-shadow: none;
+}
+.threadFoot {
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.threadFoot small {
+  margin-right: auto;
+  font-size: 12px;
+}
+@media (max-width: 650px) {
+  .study .stepRail button {
+    font-size: 12px;
+  }
+  .stepRail i {
+    display: block;
+    margin: 0 auto 4px;
+  }
+  .activityHead {
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .activityHead div[role] {
+    flex: 1;
+    min-width: 120px;
+  }
+  .actBtns {
+    max-width: 115px;
+    justify-content: flex-end;
+  }
+  .traceBox > summary small {
+    display: block;
+    margin-left: 14px;
+  }
+  .dialogue {
+    padding: 12px;
+  }
+  .threadFoot small {
+    width: 100%;
+  }
+  .eventList {
+    margin: 0 10px 10px;
+  }
+  .eventList li {
+    gap: 5px;
+  }
+  .study .readingPage {
+    padding: 15px;
+  }
+}
+
+.queryRow {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #edf1f4;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.queryRow small {
+  color: #007568;
+}
+.queryRow .miss {
+  color: #945c1d;
+}
+.actBtns button[data-a="rs-jumpChat"] {
+  color: #006a60;
+  background: #e9f6f3;
+  border-color: transparent;
+}
+@media (max-width: 650px) {
+  .queryRow {
+    grid-template-columns: 1fr auto;
+  }
+  .queryRow span {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .activityHead .actBtns {
+    max-width: 100%;
+    gap: 4px;
+  }
+  .activityHead .actBtns button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+}
