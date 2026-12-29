@@ -2,7 +2,7 @@
 
 一个面向课题组的中文科研智能体。输入研究问题，或上传已有工作，沿着**文献调研 → 发现动机 → 创新构思 → 实验规划**逐步推进。你可以选择方向、追问理由、预览修订稿，也可以回到之前的步骤另开一份研究。
 
-[下载离线交互指南](https://github.com/Pangyh2001/EasyResearch/raw/refs/heads/main/docs/index.html) · [查看 HTML 源码](docs/index.html) · [快速启动](#快速启动)
+[Agent 技术文档](docs/architecture.md) · [下载离线技术手册](https://github.com/Pangyh2001/EasyResearch/raw/refs/heads/main/docs/architecture.html) · [下载离线交互指南](https://github.com/Pangyh2001/EasyResearch/raw/refs/heads/main/docs/index.html) · [查看 HTML 源码](docs/index.html) · [快速启动](#快速启动)
 
 ![EasyResearch 四步研究流程预览](docs/preview.png)
 

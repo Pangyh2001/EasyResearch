@@ -1,0 +1,241 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyResearch · 技术说明</title>
+<style>
+*{box-sizing:border-box}body{max-width:1220px;margin:0 auto;padding:36px 4%;display:grid;grid-template-columns:248px minmax(0,1fr);gap:5%;background:#fafbf8;font:16px/1.9 system-ui,"Microsoft YaHei",sans-serif;color:#203b40}
+nav{position:sticky;top:32px;align-self:start;font-size:14px}nav a{display:block;padding:9px 0;border-bottom:1px solid #dde7e3}nav b{display:block;font-size:23px;margin-bottom:18px;color:#00685c}a{color:#006f64;text-decoration:none}a:hover{text-decoration:underline}h1,h2{line-height:1.38;letter-spacing:-.03em}h1{margin-top:0;font-size:clamp(29px,4vw,42px)}h2{font-size:25px;margin:52px 0 20px;border-top:1px solid #cfded9;padding-top:28px;color:#00685c}p{overflow-wrap:anywhere}h1+p{font-size:14px;color:#607778}h1+p+p{background:#e5f2ec;padding:20px;border-left:4px solid #00685c}pre,.scroll{overflow:auto}code{font: .91em/1.8 Consolas,monospace;padding:2px 4px;border-radius:4px;background:#ebf0ed}pre{background:#113a3b;color:#eaf8f4;padding:20px;border-radius:12px}pre code{background:none;padding:0}table{width:100%;border-collapse:collapse;font-size:15px;background:white}td,th{vertical-align:top;text-align:left;padding:12px;border:1px solid #d9e4e0;min-width:140px;overflow-wrap:anywhere}th{background:#eaf2ec}li{margin-bottom:10px}ol,ul{padding-left:22px}
+@media(max-width:900px){body{display:block;padding:22px 5%}nav{position:static;margin-bottom:32px}nav a{padding:4px}h2{font-size:22px}}
+@media print{body{display:block;padding:0;font-size:11pt}nav{display:none}tr,pre,h2{break-inside:avoid}pre{background:white;color:#123;white-space:pre-wrap}.scroll{overflow:visible}h2{break-after:avoid}td,th{font-size:10pt;min-width:0}}
+</style><body><nav><b>EasyResearch</b><a href="#part1">01　一次研究怎样运行</a><a href="#part2">02　输入与证据怎样准备</a><a href="#part3">03　文献调研 Agent</a><a href="#part4">04　发现动机 Agent</a><a href="#part5">05　创新构思 Agent</a><a href="#part6">06　实验规划 Agent</a><a href="#part7">07　多轮对话、版本与中断恢复</a><a href="#part8">08　调用成本、校验与故障定位</a><a href="#part9">09　如何验证和扩展</a></nav><main><h1>EasyResearch 科研智能体技术说明</h1>
+<p>实现基线 <a href="https://github.com/Pangyh2001/EasyResearch/tree/ee0165b">ee0165b</a> · 面向研究者与开发者 · <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/README.md">安装指南</a> · <a href="index.html">交互案例</a></p>
+<p><strong>四个 Agent 是同一条 LangGraph 工作流中的四个研究角色。</strong> 它们共享模型配置、论文证据和任务状态。每个角色接收不同的上下文，调用受限的工具，按固定格式返回结果。研究者在两个关键位置做决定，先选研究问题，再选解决思路。</p>
+<h2 id="part1">01　一次研究怎样运行</h2>
+<p>假设你问「多模型协作能降低平均开销，但为什么有些请求仍然很贵？」下面沿这个例子解释实现。案例仅用于说明数据流，没有实际运行实验。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>阶段</th>
+  <th>这一步要回答什么</th>
+  <th>代码入口</th>
+  <th>持久化结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>文献调研</td>
+  <td>哪些工作讨论了模型选择和答案融合？</td>
+  <td><code>gather()</code></td>
+  <td><code>papers</code>、<code>queries</code>、<code>screened</code></td>
+</tr>
+<tr>
+  <td>发现动机</td>
+  <td>平均开销能否反映单次超预算风险？</td>
+  <td><code>propose()</code>，step 为 1</td>
+  <td><code>motives</code>、<code>motivesCheck</code></td>
+</tr>
+<tr>
+  <td>创新构思</td>
+  <td>根据近期请求调整门槛，与固定上限有何差别？</td>
+  <td><code>propose()</code>，step 为 2</td>
+  <td><code>ideas</code>、<code>ideasCheck</code></td>
+</tr>
+<tr>
+  <td>实验规划</td>
+  <td>如何验证降低成本时没有牺牲质量？</td>
+  <td><code>plan()</code></td>
+  <td><code>plan</code>，部分任务还包含 <code>critique</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">浏览器工作台 → Flask /api/study → SQLite studies ← 后台进程
+                                                   │
+                         START → read_long → boundaries
+                                                   │
+                            根据 skill 和 step 选择入口
+                             ├─ 0  read → motivation → 等待选择动机
+                             ├─ 1  motivation        → 等待选择动机
+                             ├─ 2  idea              → 等待选择方案
+                             ├─ 3  experiment        → 保存实验计划
+                             └─    specialist        → 数据分析或审稿
+</code></pre>
+<p><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L1011">工作流定义</a> 使用 <code>StateGraph(dict)</code>。第一次执行会连续完成检索与动机分析。到达选择点时，节点把状态写成 <code>wait</code>，本轮图执行结束。用户点击下一步后，<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/research.py#L318">请求处理器</a> 保存所选索引、推进 step 并重新排队。后台再次调用图，从已有结果继续。等待选择期间不占用模型连接。</p>
+<p>前端的「回看」只切换展示内容。点击第一个步骤不会倒退服务器上的 step，也不会重新检索。对应实现见 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/web/studio.js#L239">inspectStudy</a> 和 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/web/studio.js#L571">studyAction</a>。</p>
+<h2 id="part2">02　输入与证据怎样准备</h2>
+<p><strong>选择任务。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/research_tools.py#L33">select()</a> 使用任务关键词和表格格式识别研究、数据分析或审稿。用户可手动指定。研究任务还有两个独立开关。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>开关</th>
+  <th>可选值</th>
+  <th>决定什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>mode</code></td>
+  <td><code>online</code>、<code>conference</code></td>
+  <td>联网检索并合并本地结果，或仅检索本地会议库</td>
+</tr>
+<tr>
+  <td><code>route</code></td>
+  <td><code>explore</code>、<code>extend</code></td>
+  <td>从领域现状提问题，或从本人已有成果继续推导</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>区分本人工作与参考文献。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/research.py#L81">创建任务</a> 时记录文件名、用途和字符数。自动模式下，有标记为 <code>own</code> 的文件才进入延续式研究。只上传参考论文仍走探索式研究。手动选择延续式研究却未标记本人工作时，服务端会要求补充标记。</p>
+<p><strong>读长文。</strong> 文件先在独立进程中<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/extract_material.py">提取文本</a>，确认后每项研究最多接收 20 份材料、合计 18 万字符。非数据分析任务超过 2 万字符时，<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L977">read_long()</a> 将文本大致均分，相邻段在边界两侧各扩展最多 240 字符。例如 50,067 字符分成 3 段。模型为每段生成笔记和原句，程序只保留能在相应片段中找到的引文。每段完成即保存进度。</p>
+<p><strong>还原原稿边界。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L67">material_context()</a> 根据偏移量把分段笔记映射回文件，补入部分表格片段。一篇论文切成六段仍然只有一个材料编号。延续式研究还通过 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L151">boundaries()</a> 提取机制、已做对照和容易误判的因果关系，写入 <code>guard</code>。例如，若评分器只用于离线训练，单独更换事后评分器不能改变已经冻结的在线选择。</p>
+<h2 id="part3">03　文献调研 Agent</h2>
+<p><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L488">检索入口</a> 将模型判断和可重复的程序操作分开。模型负责术语扩展与语义筛选，Python 负责请求来源、处理限流、去重和读取材料。</p>
+<ol>
+<li><strong>扩展术语。</strong> 提示模型生成 5–9 个英文检索词，最多保留 9 个。<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/discovery.py#L125">expand()</a> 对大模型集成增加专门处理，优先采用 LLM ensemble、LLM ensembling 等术语，减少检索到「把模型接入应用」的情况。</li>
+<li><strong>并入候选。</strong> 联网初检按近 24 个月的月份范围查询 OpenAlex 与 Crossref。<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/discovery.py#L193">discover()</a> 对限流或连续失败的来源暂停本轮请求，继续尝试可用来源。系统合并有摘要的本地匹配项，按规范化标题和来源 ID 去重，再根据标题、摘要与主题词排序。</li>
+<li><strong>筛查相关性。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L119">screen_hits()</a> 给模型一批候选的标题与摘要开头，要求返回序号。程序过滤重复和越界序号。每批最多 24 篇，初检最多检查 3 批，选满 12 篇即可提前结束。仅本地会议库模式初读上限为 8 篇。</li>
+<li><strong>读取证据。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L437">read()</a> 在已读数不足 3 时尝试从受支持的来源提取 PDF 节选，失败时使用可用摘要。摘要最多保留 2,200 字符。联网论文的 PDF 提取器最多查看前 12 页，每页截取开头 470 字符，遇到参考文献页可能提前停止。初读不足两篇时停止，并报告检索或筛查问题。</li>
+</ol>
+<p><strong>怎样理解界面数字？</strong> 假设召回 180 篇，前两批筛查 48 篇后已选满 12 篇。其余 132 篇没有进入模型筛查。12 表示进入本轮阅读的材料数，不能用来估计领域规模。「摘要」和「正文节选」都不能当作全文精读。</p>
+<h2 id="part4">04　发现动机 Agent</h2>
+<p><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L841">propose()</a> 在 step 为 1 时执行动机分析。它先生成候选论证，再补查可能推翻论证的证据，最后决定是否值得推荐。</p>
+<p><strong>第一轮生成草案。</strong> 模型比较任务假设、泛化、开销、理论和相互矛盾的观察。下面是简化的返回结构，编号只用于说明格式。</p>
+<pre><code class="language-json">{
+  &quot;draft&quot;: &quot;已有比较报告了平均调用次数 [1]，还需要核查是否报告了超预算比例。&quot;,
+  &quot;read&quot;: [1, 3],
+  &quot;search&quot;: [&quot;LLM routing tail cost&quot;, &quot;per-query inference budget&quot;]
+}
+</code></pre>
+<p><strong>工具执行。</strong> 程序最多接受两个有效论文编号，对只有摘要的条目尝试补读 PDF。随后 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L581">supplement()</a> 放宽年份范围，最多追加 3 篇反例或相关工作。存在上传材料或对话时，联网补查从原有公开主题词中挑选近似词，避免直接外发根据私有材料生成的短语。代价是对新术语的覆盖可能不足。</p>
+<p><strong>第二轮复核。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L618">motivation()</a> 定义结构，<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L657">intro_option()</a> 检查必填字段、引用和自评。动机正文包含一句话概括、背景、相关工作、缺口、推导和科学问题。另存证据、新颖性、价值、独立性和逻辑五项自评。提示词要求本阶段暂不设计实验。证据不足时可返回空候选和原因，以 <code>done</code> 结束并写入 <code>insufficient</code>。</p>
+<p><strong>示例推理。</strong> 系统甲每次调用两个模型。系统乙一半请求调用一个，另一半调用三个。两者平均值都是二，但以二为上限时，超预算比例分别为 0% 和 50%。这个反例说明均值不足以推断逐请求风险。要证明真实系统有这个问题，还需要日志或直接文献证据。</p>
+<h2 id="part5">05　创新构思 Agent</h2>
+<p>用户选择动机后，服务端把下标写入 <code>motivesPick</code>。此时 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L841">propose()</a> 复用起草、补读和补查过程，把选中动机作为约束，将检索目标转向最相近的已有方案。</p>
+<ul>
+<li><strong>提出机制。</strong> 例如「依据过去一批请求的超预算比例调整下一批的门槛」。检查决策时能否获取所需信息、是否改变原系统的协作约束。</li>
+<li><strong>查重与反驳。</strong> 通过 <code>ideasCheck</code> 补查相似工作，最多再追加 3 篇。若新增为零，提示模型明确说明核查不充分。没有命中不能证明首创。</li>
+<li><strong>组织输出。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L681">brief_schema()</a> 要求核心改动、例子、与既有工作的关系、文献证据、数据准备、对照、判据和风险。提示模型提出 2–3 个方向。实现最多保存 3 个，至少需要一个有效候选。</li>
+</ul>
+<p>研究者可以比较「动态提高门槛」与「每题设置硬性上限」。前者依赖历史反馈，后者需要处理多个模型同时被选中的情况。选中的方案下标写入 <code>ideasPick</code>，后续计划只围绕所选动机和方案生成。</p>
+<h2 id="part6">06　实验规划 Agent</h2>
+<p><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L928">plan()</a> 读取所选动机与方案的正文、公开来源和可用的资源快照。它产出可执行的文字计划，不会提交 GPU 作业。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>路径</th>
+  <th>模型调用顺序</th>
+  <th>保存内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>无 <code>guard</code></td>
+  <td>生成计划草稿，检查公开引用后作为定稿</td>
+  <td><code>plan</code></td>
+</tr>
+<tr>
+  <td>有 <code>guard</code></td>
+  <td>先质疑假设，再起草，再做统计和可执行性复核</td>
+  <td><code>critique</code>、<code>plan</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>以门控方案为例，计划应明确校准段与评测段的时间顺序，把固定门槛、动态门槛和硬性上限放在相同请求上比较。需要同时报告超预算比例和答案质量，并提前约定可接受的质量损失。若离线记录只有已选模型的答案，就不能直接推断未选模型的表现。</p>
+<p>复核使用同一模型的另一次调用。它提供第二轮质疑，不能视为独立实验或外部同行评审。</p>
+<h2 id="part7">07　多轮对话、版本与中断恢复</h2>
+<p><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/research.py#L168">后端操作</a> 使用当前登录用户与任务 ID 联合查询。每项研究在 SQLite 的 <code>studies</code> 表中占一行。下面是几个关键字段。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>字段</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>owner / topic</code></td>
+  <td>任务所有者、原始问题</td>
+</tr>
+<tr>
+  <td><code>step</code></td>
+  <td>0 调研、1 动机、2 构思、3 规划。与界面 01–04 相差一</td>
+</tr>
+<tr>
+  <td><code>status / info</code></td>
+  <td>排队或运行 <code>run</code>、待选择 <code>wait</code>、暂停或异常 <code>error</code>、结束 <code>done</code>，以及可读进度</td>
+</tr>
+<tr>
+  <td><code>stamp</code></td>
+  <td>排队顺序与过期写入检查。用户操作改变时间戳，后台进度更新沿用本轮时间戳</td>
+</tr>
+<tr>
+  <td><code>data</code></td>
+  <td>JSON 文档，保存笔记、证据、草稿、选择、工具事件和讨论记录</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>追问。</strong> 浏览器发送 <code>chat</code> 请求，附上版本、阶段和候选下标。线程键采用「阶段-下标」，如 <code>1-0</code> 表示第一个研究动机。任务运行时可以起草，暂停或结束后发送。<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L757">discuss()</a> 读取当前内容、最近六轮中有回答的记录、选中方向和已有文献。对话本身不发起新检索。</p>
+<p><strong>修订。</strong> 请求设置 <code>edit=true</code> 时，助手返回回答与完整修订稿，先保存为 <code>proposal</code>。只有用户执行 <code>adopt</code> 才替换内容。修订当前阶段时保留旧内容。采纳较早阶段的修改时，系统创建带 <code>parentStudy</code> 的新任务，保留已有证据，清理下游选择、方案和计划。调研综述被采纳后会重新分析动机，原研究仍可访问。</p>
+<p><strong>暂停与恢复。</strong> <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L1042">后台循环</a> 优先处理对话和补充解读任务，其他任务进入图。<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L28">persist()</a> 只允许仍处于 run 且时间戳匹配的任务写回。暂停后，已发出的模型请求可能继续执行并计费，但旧结果无法覆盖新状态。重启后复用已经保存的笔记和草稿，未落库的操作可能重做。</p>
+<p><strong>并发边界。</strong> 当前使用单个研究后台进程，按时间戳取出一项任务处理。查询没有原子领任务机制，直接启动多个研究进程可能重复调用模型。扩容前应加入任务租约和幂等写入。网页服务的 Gunicorn 进程数与研究后台进程数是两个不同配置。</p>
+<h2 id="part8">08　调用成本、校验与故障定位</h2>
+<p>统一模型入口 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L200">ask()</a> 从本地配置读取模型参数，经 HTTPS 请求 JSON 对象。程序记录调用与令牌用量。部分 JSON 或引用格式错误会再尝试一次。模型输出的工具意图限定为编号、搜索词等数据，具体网络请求和解析由 Python 执行。</p>
+<p><strong>估算调用次数。</strong> 以联网探索为例，假设初检一次筛完，两次补查都有候选需要模型筛选，无长文、无重试、无聊天。术语扩展和初筛共 2 次，动机与创新各含起草、补筛、复核 3 次，规划 1 次，合计 9 次。若有 50,067 字符的本人论文且生成了 guard，另加 3 次分段阅读、1 次边界核对和 2 次规划复核，同样条件下共 15 次。实际费用取决于模型和每次输入输出长度。</p>
+<p><strong>引用校验。</strong> 公开来源按 <code>papers</code> 顺序从 1 编号，上传原稿按文件使用【材料1】等标记。<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L474">verify()</a> 检查公开编号，<a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/scholar_worker.py#L110">check_refs()</a> 检查部分材料错引。编号存在不能证明原文支持结论，尤其要回看摘要里的任务范围和对照条件。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>现象</th>
+  <th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>一直排队</td>
+  <td>后台进程是否启动，两个进程是否使用同一工作目录和数据库</td>
+</tr>
+<tr>
+  <td>初检很多，阅读很少</td>
+  <td>对比 <code>queries</code>、<code>screened.initial</code> 与 <code>papers</code>。查询计数为 -429 表示来源限流，-1 表示其他检索异常</td>
+</tr>
+<tr>
+  <td>动机与已有成果重复</td>
+  <td>检查材料用途、<code>guard.controls</code> 和 <code>motivesCheck</code> 新增数量，核实最强对照</td>
+</tr>
+<tr>
+  <td>修改后计划没有变化</td>
+  <td>检查是否只做了追问、是否采纳、当前打开的是原研究还是衍生研究</td>
+</tr>
+<tr>
+  <td>没有生成计划</td>
+  <td>区分等待人工选择、证据不足结束、暂停和模型错误，查看 <code>info</code> 与 <code>data.events</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part9">09　如何验证和扩展</h2>
+<p>在已安装依赖的 Linux 仓库根目录执行 <code>python tests/run.py</code>。测试使用临时数据库和模拟响应，不依赖真实模型账号。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>要修改的能力</th>
+  <th>对应测试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>检索词、限流与去重</td>
+  <td><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/tests/verify_discovery.py">verify_discovery.py</a></td>
+</tr>
+<tr>
+  <td>任务路由、选项推进、来源隔离</td>
+  <td><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/tests/verify_studio.py">verify_studio.py</a></td>
+</tr>
+<tr>
+  <td>长文分段与断点恢复</td>
+  <td><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/tests/verify_long.py">verify_long.py</a></td>
+</tr>
+<tr>
+  <td>讨论、撤销写入与分支</td>
+  <td><a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/tests/verify_chat.py">verify_chat.py</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>新增工具前，先界定输入和输出。例如增加一个「检查实验表格」工具，可以沿用 <a href="https://github.com/Pangyh2001/EasyResearch/blob/ee0165bd90a7d14bc27087098153115b960043d0/research_tools.py#L151">research_tools.py</a> 的数据分析路径。程序先校验列名、计算差值和缺失值，再把必要统计量交给模型解释。测试应覆盖缺列、空值、同名指标和样本量不一致，避免让模型凭文本猜数值。</p>
+</main></body></html>
